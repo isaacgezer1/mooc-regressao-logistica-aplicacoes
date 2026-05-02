@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para ir além | Exemplos aplicados de Regressão Logística</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --paper: #ffffff;
+      --ink: #1f2933;
+      --muted: #5f6b7a;
+      --line: #d9dee7;
+      --blue: #1f4e79;
+      --blue-soft: #eef5fb;
+      --gold: #7a5a00;
+      --gold-soft: #fff8df;
+      --gold-line: #ead37a;
+      --green: #256b3a;
+      --green-soft: #eef8f0;
+      --green-line: #b8d8be;
+      --purple: #5b3f8c;
+      --purple-soft: #f4effb;
+      --purple-line: #d7c4ef;
+      --orange: #9a5a00;
+      --orange-soft: #fff3e8;
+      --orange-line: #f2c48e;
+      --cyan: #0f6475;
+      --cyan-soft: #eef9fb;
+      --cyan-line: #b7dfe8;
+      --red: #8a2f2f;
+      --red-soft: #fff1f1;
+      --red-line: #efb8b8;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(31, 78, 121, 0.08), transparent 34rem),
+        linear-gradient(180deg, #f8fafc 0%, var(--bg) 100%);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.62;
+    }
+    .page { width: min(1080px, calc(100% - 36px)); margin: 0 auto; padding: 42px 0 60px; }
+    header {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 6px solid var(--blue);
+      border-radius: 20px;
+      padding: 30px 30px 26px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .kicker {
+      display: inline-block; margin-bottom: 10px; padding: 5px 10px; border-radius: 999px;
+      background: var(--blue-soft); color: var(--blue); border: 1px solid #c9dff0;
+      font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 0.78rem;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 3.5vw, 2.45rem); line-height: 1.16; color: #111827; letter-spacing: -0.03em; }
+    .subtitle { margin: 0; max-width: 900px; color: var(--muted); font-size: 1.07rem; }
+    .alert {
+      margin: 24px 0; padding: 18px 20px; border-left: 5px solid var(--blue); border-radius: 12px;
+      background: var(--blue-soft); font-family: Arial, Helvetica, sans-serif;
+    }
+    .alert p { margin: 0; } .alert strong { color: var(--blue); }
+    .toc {
+      margin: 24px 0 34px; padding: 20px 22px; background: var(--paper); border: 1px solid var(--line);
+      border-radius: 18px; box-shadow: var(--shadow); font-family: Arial, Helvetica, sans-serif;
+    }
+    .toc h2 { margin: 0 0 10px; font-size: 1.05rem; color: #111827; }
+    .toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 34px; }
+    .toc li { margin-bottom: 7px; break-inside: avoid; }
+    .toc a { color: var(--blue); text-decoration: none; font-weight: 700; }
+    section { margin: 34px 0; }
+    .section-head { margin-bottom: 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .section-head h2 { margin: 0 0 4px; font-size: 1.45rem; line-height: 1.25; color: #111827; }
+    .section-head p { margin: 0; color: var(--muted); font-family: Arial, Helvetica, sans-serif; font-size: 0.96rem; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
+    .table-wrap { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 0.94rem; }
+    th, td { border: 1px solid var(--line); padding: 11px 12px; vertical-align: top; text-align: left; }
+    th { background: var(--blue-soft); color: #173f62; font-weight: 700; }
+    tbody tr:nth-child(even) td { background: #fbfcfd; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); gap: 18px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--blue); }
+    .card.gold::before { background: var(--gold); } .card.green::before { background: var(--green); }
+    .card.purple::before { background: var(--purple); } .card.orange::before { background: var(--orange); }
+    .card.cyan::before { background: var(--cyan); } .card.red::before { background: var(--red); }
+    .tag {
+      display: inline-block; margin: 2px 0 11px; padding: 5px 10px; border-radius: 999px; border: 1px solid #c9dff0;
+      background: var(--blue-soft); color: var(--blue); font-family: Arial, Helvetica, sans-serif; font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700;
+    }
+    .tag.gold { color: var(--gold); background: var(--gold-soft); border-color: var(--gold-line); }
+    .tag.green { color: var(--green); background: var(--green-soft); border-color: var(--green-line); }
+    .tag.purple { color: var(--purple); background: var(--purple-soft); border-color: var(--purple-line); }
+    .tag.orange { color: var(--orange); background: var(--orange-soft); border-color: var(--orange-line); }
+    .tag.cyan { color: var(--cyan); background: var(--cyan-soft); border-color: var(--cyan-line); }
+    .tag.red { color: var(--red); background: var(--red-soft); border-color: var(--red-line); }
+    .title { margin: 0 0 8px; color: #111827; font-size: 1.13rem; line-height: 1.34; font-weight: 700; }
+    .meta { margin: 0 0 11px; color: var(--muted); font-family: Arial, Helvetica, sans-serif; font-size: 0.92rem; }
+    .binary { margin: 12px 0; padding: 11px 12px; background: #fafafa; border: 1px solid var(--line); border-radius: 11px; font-family: Arial, Helvetica, sans-serif; font-size: 0.94rem; }
+    .binary strong { color: #111827; }
+    .impact { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-family: Arial, Helvetica, sans-serif; font-size: 0.93rem; color: #3b4653; }
+    .links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+    .button { display: inline-block; padding: 9px 12px; border-radius: 9px; background: var(--blue); color: #fff; font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 0.9rem; text-decoration: none; }
+    .button.secondary { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+    .button:hover { filter: brightness(0.96); }
+    .reading-route { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .route-item { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfd; font-family: Arial, Helvetica, sans-serif; }
+    .route-item strong { display: block; margin-bottom: 4px; color: var(--blue); }
+    .apa-list { margin: 0; padding: 0; list-style: none; }
+    .apa-list li { margin: 0 0 14px; padding: 14px 16px 14px 2.9em; text-indent: -1.5em; background: #fbfcfd; border: 1px solid var(--line); border-radius: 12px; font-size: 0.96rem; }
+    footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem; }
+    @media (max-width: 720px) {
+      .page { width: min(100% - 24px, 1080px); padding-top: 26px; }
+      header { padding: 24px 20px; } .toc ol { columns: 1; } .panel { padding: 18px; }
+      .links { flex-direction: column; } .button, .button.secondary { text-align: center; }
+    }
+    @media print {
+      body { background: #fff; } .page { width: 100%; padding: 0; } header, .panel, .card, .toc { box-shadow: none; }
+      .button { border: 1px solid var(--blue); color: var(--blue); background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <span class="kicker">MOOC · Regressão Logística</span>
+      <h1>Para ir além: exemplos aplicados de Regressão Logística</h1>
+      <p class="subtitle">Prezados alunos, realizei uma seleção de referências aplicadas — artigos nacionais, internacionais, TCCs e dissertações — com breves comentários para mostrar como a regressão logística aparece em problemas reais de decisão: evasão, risco de crédito, REFIS, stock options, turnover, qualidade de vida no trabalho, saúde pública, políticas públicas, energia, segurança viária, incêndios, falência bancária, dentre outros.</p>
+    </header>
+    <div class="alert"><p><strong>Orientação ao estudante:</strong> você não precisa ler todos os textos. Use esta página como uma vitrine de aplicações. Escolha um ou dois exemplos ligados à sua área de interesse e observe como uma pergunta prática pode ser transformada em uma variável binária.</p></div>
+    <nav class="toc" aria-label="Mapa da página">
+      <h2>Mapa da página</h2>
+      <ol>
+        <li><a href="#intuicao">A intuição central</a></li>
+        <li><a href="#nacionais">Exemplos aplicados em português/Brasil</a></li>
+        <li><a href="#internacionais">Extras internacionais: escala e impacto</a></li>
+        <li><a href="#roteiro">Roteiro rápido de leitura</a></li>
+        <li><a href="#buscar-acesso">Como encontrar aplicações no seu tema e acessar os materiais</a></li>
+        <li><a href="#referencias">Referências completas usadas na página</a></li>
+      </ol>
+    </nav>
+
+    <section id="intuicao">
+      <div class="section-head"><h2>1. A intuição central</h2><p>A regressão logística é especialmente útil quando queremos estimar a probabilidade de um evento ocorrer.</p></div>
+      <div class="panel"><p>Em muitos problemas reais, a pergunta de pesquisa pode ser organizada como uma decisão ou ocorrência com duas categorias principais. A técnica entra justamente para estimar a probabilidade desse evento e identificar quais fatores aumentam ou reduzem essa chance.</p>
+        <div class="table-wrap"><table><thead><tr><th>Área</th><th>Pergunta prática</th><th>Variável binária</th></tr></thead><tbody><tr><td>Educação</td><td>Quais estudantes têm maior risco de evasão?</td><td>Evadiu / não evadiu</td></tr><tr><td>Finanças</td><td>Quais clientes apresentam maior risco de inadimplência?</td><td>Pagou / não pagou</td></tr><tr><td>Gestão Pública</td><td>Quais contribuintes tendem a aderir ao REFIS?</td><td>Aderiu / não aderiu</td></tr><tr><td>RH</td><td>Quais funcionários têm maior chance de sair da empresa?</td><td>Saiu / permaneceu</td></tr><tr><td>Saúde Pública</td><td>Quais grupos apresentam maior risco clínico ou social?</td><td>Evento ocorreu / não ocorreu</td></tr><tr><td>Engenharia</td><td>Há indícios de irregularidade, falha, acidente ou risco?</td><td>Regular / suspeito; grave / não grave</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="nacionais">
+      <div class="section-head"><h2>2. Exemplos aplicados em português/Brasil</h2><p>Boas portas de entrada para quem está aprendendo a lógica da técnica.</p></div>
+      <div class="cards">
+        <article class="card"><span class="tag">Educação</span><h3 class="title">Evasão de calouros no ensino superior</h3><p class="meta">Artigo com dados da Universidade Federal do Recôncavo da Bahia.</p><div class="binary"><strong>Pergunta binária:</strong> o estudante evade ou permanece?</div><p>Exemplo muito aderente ao MOOC: regressão logística simples e múltipla aplicada à permanência estudantil.</p><p class="impact"><strong>Impacto didático:</strong> conecta estatística, gestão educacional e políticas de apoio ao estudante.</p><div class="links"><a class="button" href="https://www.scielo.br/j/rbedu/a/mXS7XQzDQ5S3H9TXCvNWLJj/?lang=pt" target="_blank" rel="noopener">Acessar artigo</a><a class="button secondary" href="https://www.scielo.br/j/rbedu/a/mXS7XQzDQ5S3H9TXCvNWLJj/?format=pdf&lang=pt" target="_blank" rel="noopener">PDF</a></div></article>
+        <article class="card green"><span class="tag green">Finanças</span><h3 class="title">Risco de crédito e inadimplência</h3><p class="meta">Artigo aplicado sobre regressão logística, redes neurais e classificação de clientes.</p><div class="binary"><strong>Pergunta binária:</strong> o cliente será bom ou mau pagador?</div><p>Exemplo clássico de credit scoring, útil para entender probabilidade, classificação e decisão de concessão.</p><p class="impact"><strong>Impacto didático:</strong> mostra como modelos podem apoiar decisões financeiras reais.</p><div class="links"><a class="button" href="https://www.redalyc.org/pdf/1970/197033497006.pdf" target="_blank" rel="noopener">Acessar PDF</a><a class="button secondary" href="https://revistas.face.ufmg.br/index.php/contabilidadevistaerevista/article/view/1887" target="_blank" rel="noopener">Página da revista</a></div></article>
+
+        <article class="card green">
+          <span class="tag green">Finanças corporativas</span>
+          <h3 class="title">Stock options em companhias brasileiras</h3>
+          <p class="meta">Artigo aplicado sobre governança, remuneração executiva e companhias abertas brasileiras.</p>
+          <div class="binary"><strong>Pergunta binária:</strong> a empresa adota ou não adota planos de stock options?</div>
+          <p>Mostra como a regressão logística pode ser usada para estudar uma decisão corporativa: a adoção de planos de opções por ações como mecanismo de incentivo gerencial.</p>
+          <p class="impact"><strong>Impacto didático:</strong> amplia a aplicação da técnica para Finanças Corporativas, Governança e Teoria da Agência.</p>
+          <div class="links">
+            <a class="button" href="https://www.redalyc.org/journal/3071/307154909005/307154909005.pdf" target="_blank" rel="noopener">Acessar PDF</a>
+            <a class="button secondary" href="https://periodicos.uem.br/ojs/index.php/Enfoque/article/download/32889/pdf/" target="_blank" rel="noopener">PDF alternativo</a>
+          </div>
+        </article>
+
+        <article class="card orange"><span class="tag orange">Gestão Pública</span><h3 class="title">Adesão a programas de recuperação fiscal — REFIS</h3><p class="meta">Artigo aplicado sobre contribuintes do Estado do Espírito Santo.</p><div class="binary"><strong>Pergunta binária:</strong> o contribuinte adere ou não adere ao programa?</div><p>Mostra como a regressão logística pode apoiar arrecadação, recuperação fiscal e análise de políticas públicas.</p><p class="impact"><strong>Impacto didático:</strong> transforma uma decisão fiscal concreta em problema de classificação.</p><div class="links"><a class="button" href="https://www.researchgate.net/publication/392903625_ADHESION_TO_TAX_RECOVERY_PROGRAMS_-REFIS_An_analysis_of_explanatory_factors_for_taxpayers_of_the_State_of_Espirito_Santo_ADESAO_A_PROGRAMAS_DE_RECUPERACAO_FISCAL_-REFIS_Uma_Analise_dos_Fatores_Explana" target="_blank" rel="noopener">Acessar texto</a><a class="button secondary" href="https://www.scribd.com/document/279528575/Artigo-Refis" target="_blank" rel="noopener">Scribd</a></div><div class="access-mini">Acesso por plataforma acadêmica/compartilhamento: pode exigir login ou variar conforme a disponibilidade do arquivo.</div></article>
+        <article class="card gold"><span class="tag gold">RH</span><h3 class="title">People Analytics e previsão de turnover</h3><p class="meta">TCC aplicado sobre regressão logística e modelos de machine learning.</p><div class="binary"><strong>Pergunta binária:</strong> o funcionário sai ou permanece?</div><p>Boa referência para quem quer aplicar modelos de classificação em Gestão de Pessoas e análise de dados organizacionais.</p><p class="impact"><strong>Impacto didático:</strong> conecta regressão logística, métricas preditivas e tomada de decisão em RH.</p><div class="links"><a class="button" href="https://lume.ufrgs.br/handle/10183/276992" target="_blank" rel="noopener">Acessar TCC</a></div></article>
+
+        <article class="card gold">
+          <span class="tag gold">Gestão de pessoas</span>
+          <h3 class="title">Qualidade de vida e qualidade de vida no trabalho</h3>
+          <p class="meta">Dissertação aplicada com funcionários da indústria de laticínios, WHOQOL-100 e modelo de Walton.</p>
+          <div class="binary"><strong>Pergunta binária:</strong> determinados fatores aumentam ou reduzem a chance de melhor percepção de qualidade de vida no trabalho?</div>
+          <p>Aplica regressão logística em um tema de Gestão de Pessoas, conectando escalas de percepção, satisfação, saúde do trabalhador e decisões gerenciais.</p>
+          <p class="impact"><strong>Impacto didático:</strong> mostra que a técnica também pode ser usada com questionários, escalas e indicadores subjetivos.</p>
+          <div class="links">
+            <a class="button" href="https://repositorio.utfpr.edu.br/jspui/bitstream/1/581/1/PG_PPGEP_M_%20Maier%2c%20R%c3%babia_2012.pdf" target="_blank" rel="noopener">Acessar PDF</a>
+          </div>
+        </article>
+
+        <article class="card purple"><span class="tag purple">Saúde</span><h3 class="title">Fatores de risco em anomalias congênitas</h3><p class="meta">Monografia aplicada em saúde materno-infantil.</p><div class="binary"><strong>Pergunta binária:</strong> há ou não há ocorrência do evento clínico?</div><p>Exemplo claro de como a regressão logística é usada em epidemiologia para estudar risco, prevenção e cuidado.</p><p class="impact"><strong>Impacto didático:</strong> evidencia como a classificação pode ter consequências clínicas e sociais imediatas.</p><div class="links"><a class="button" href="https://repositorio.ufpb.br/jspui/bitstream/123456789/823/1/LDAS03112013.pdf" target="_blank" rel="noopener">Acessar PDF</a></div></article>
+        <article class="card cyan"><span class="tag cyan">Engenharia</span><h3 class="title">Energia elétrica e detecção de irregularidades</h3><p class="meta">Dissertação em Engenharia Elétrica sobre classificação e regressão logística.</p><div class="binary"><strong>Pergunta binária:</strong> o caso é regular ou suspeito?</div><p>Leitura avançada para observar a ponte entre regressão logística, classificação e problemas de engenharia.</p><p class="impact"><strong>Impacto didático:</strong> aproxima o modelo de problemas técnicos de energia e detecção de fraude.</p><div class="links"><a class="button" href="https://www.maxwell.vrac.puc-rio.br/13437/13437_1.PDF" target="_blank" rel="noopener">Acessar PDF</a></div></article>
+      </div>
+    </section>
+
+    <section id="internacionais">
+      <div class="section-head"><h2>3. Extras internacionais: quando a regressão logística ganha escala</h2><p>Exemplos para mostrar que a mesma lógica do curso aparece em bases grandes, problemas globais e decisões de alto impacto.</p></div>
+      <div class="cards">
+        <article class="card purple"><span class="tag purple">Saúde pública · Brasil</span><h3 class="title">Tuberculose: desfechos malsucedidos de tratamento</h3><p class="meta">Análise de 259.484 registros de pacientes tratados para tuberculose no Brasil.</p><div class="binary"><strong>Pergunta binária:</strong> o tratamento foi bem-sucedido ou malsucedido?</div><p>Usa regressão logística multivariada para identificar fatores associados a morte, falha terapêutica ou perda de seguimento.</p><p class="impact"><strong>Impacto intuitivo:</strong> ajuda a localizar grupos vulneráveis e orientar acompanhamento clínico e políticas de saúde.</p><div class="links"><a class="button" href="https://link.springer.com/article/10.1186/s12879-024-09417-7" target="_blank" rel="noopener">Acessar artigo</a><a class="button secondary" href="https://pubmed.ncbi.nlm.nih.gov/38802744/" target="_blank" rel="noopener">PubMed</a></div></article>
+        <article class="card red"><span class="tag red">Saúde da mulher · Brasil</span><h3 class="title">Mortalidade materna e fatores sociodemográficos</h3><p class="meta">Estudo com dados brasileiros de 2011 a 2021 e bases públicas de mortalidade e nascidos vivos.</p><div class="binary"><strong>Pergunta binária:</strong> causa direta ou indireta? morte na gravidez ou no puerpério?</div><p>Aplica regressão logística binária para investigar padrões de mortalidade obstétrica no Brasil.</p><p class="impact"><strong>Impacto intuitivo:</strong> liga estatística a desigualdades regionais, raça/cor, pré-natal e políticas de redução de mortes evitáveis.</p><div class="links"><a class="button" href="https://link.springer.com/article/10.1186/s12905-024-02925-3" target="_blank" rel="noopener">Acessar artigo</a><a class="button secondary" href="https://pubmed.ncbi.nlm.nih.gov/38302949/" target="_blank" rel="noopener">PubMed</a></div></article>
+        <article class="card purple"><span class="tag purple">Saúde infantil · Brasil</span><h3 class="title">Crianças com necessidades especiais de saúde</h3><p class="meta">Survey epidemiológico com 6.853 crianças atendidas na atenção primária.</p><div class="binary"><strong>Pergunta binária:</strong> a criança apresenta ou não necessidades especiais de saúde?</div><p>Usa regressão logística simples e múltipla para investigar características associadas ao desfecho.</p><p class="impact"><strong>Impacto intuitivo:</strong> mostra como prevalência e risco podem orientar planejamento de serviços de saúde infantil.</p><div class="links"><a class="button" href="https://www.sciencedirect.com/science/article/abs/pii/S0882596322002123" target="_blank" rel="noopener">ScienceDirect</a><a class="button secondary" href="https://pubmed.ncbi.nlm.nih.gov/36058190/" target="_blank" rel="noopener">PubMed</a></div><div class="access-mini">Acesso parcial: a página da ScienceDirect pode disponibilizar apenas resumo/preview. O PubMed é aberto para consulta do registro.</div></article>
+        <article class="card"><span class="tag">Educação superior</span><h3 class="title">Integração acadêmica/social e evasão universitária</h3><p class="meta">Estudo com estudantes do ensino superior alemão e foco em abandono de curso.</p><div class="binary"><strong>Pergunta binária:</strong> o estudante abandona ou permanece?</div><p>Estima modelos de regressão logística para investigar a relação entre integração acadêmica/social e dropout.</p><p class="impact"><strong>Impacto intuitivo:</strong> conecta evasão, pertencimento, integração institucional e políticas de permanência.</p><div class="links"><a class="button" href="https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2023.1179264/full" target="_blank" rel="noopener">Acessar artigo</a></div></article>
+        <article class="card cyan"><span class="tag cyan">Engenharia elétrica</span><h3 class="title">Furto de energia elétrica e classificação de clientes</h3><p class="meta">Estudo com KNN, regressão logística e oversampling em dados de uma companhia elétrica.</p><div class="binary"><strong>Pergunta binária:</strong> consumo regular ou suspeito de furto/irregularidade?</div><p>Compara algoritmos e destaca o uso de regressão logística em um problema concreto de energia elétrica.</p><p class="impact"><strong>Impacto intuitivo:</strong> traduz perdas técnicas/comerciais em um problema de classificação aplicável à engenharia.</p><div class="links"><a class="button" href="https://www.mdpi.com/1996-1073/16/14/5405" target="_blank" rel="noopener">Acessar artigo</a></div></article>
+        <article class="card orange"><span class="tag orange">Transportes e segurança</span><h3 class="title">Acidentes de trânsito com abertura de portas</h3><p class="meta">Análise de fatores de risco em colisões envolvendo motociclistas.</p><div class="binary"><strong>Pergunta binária:</strong> o acidente gera lesão grave/fatal ou não?</div><p>Usa regressão logística multivariada para identificar fatores associados a maior severidade em acidentes.</p><p class="impact"><strong>Impacto intuitivo:</strong> conecta engenharia, segurança viária, desenho urbano e prevenção de acidentes.</p><div class="links"><a class="button" href="https://www.mdpi.com/2071-1050/13/18/10423" target="_blank" rel="noopener">Acessar artigo</a></div></article>
+        <article class="card green"><span class="tag green">Meio ambiente e risco</span><h3 class="title">Risco de incêndios florestais</h3><p class="meta">Modelo logístico aplicado à previsão de perigo de incêndio em Sichuan, China.</p><div class="binary"><strong>Pergunta binária:</strong> há ocorrência/alto risco de incêndio ou não?</div><p>Relaciona incêndios a variáveis como temperatura, precipitação, elevação, NDVI, densidade populacional e estradas.</p><p class="impact"><strong>Impacto intuitivo:</strong> mostra a regressão logística como ferramenta para defesa civil, prevenção e gestão ambiental.</p><div class="links"><a class="button" href="https://www.mdpi.com/1999-4907/14/12/2352" target="_blank" rel="noopener">Acessar artigo</a></div></article>
+        <article class="card green"><span class="tag green">Finanças internacionais</span><h3 class="title">Predição de falência bancária</h3><p class="meta">Modelo logit aplicado a indicadores microeconômicos de bancos.</p><div class="binary"><strong>Pergunta binária:</strong> o banco falha ou não falha?</div><p>Exemplo clássico de early warning system em finanças, com regressão logística para estimar probabilidade de falência.</p><p class="impact"><strong>Impacto intuitivo:</strong> conecta indicadores financeiros, risco sistêmico e alerta antecipado.</p><div class="links"><a class="button" href="https://www.econjournals.com/index.php/ijefi/article/view/442" target="_blank" rel="noopener">Página do artigo</a><a class="button secondary" href="https://dergipark.org.tr/tr/download/article-file/362790" target="_blank" rel="noopener">PDF</a></div></article>
+      </div>
+    </section>
+
+    <section id="roteiro"><div class="section-head"><h2>4. Roteiro rápido de leitura</h2><p>Use este roteiro para aproveitar qualquer artigo sem se perder nos detalhes técnicos.</p></div><div class="panel"><div class="reading-route"><div class="route-item"><strong>1. Identifique o evento</strong>O que o estudo quer explicar, prever ou classificar?</div><div class="route-item"><strong>2. Localize o “sim/não”</strong>Qual é a variável binária do problema?</div><div class="route-item"><strong>3. Observe os fatores</strong>Quais variáveis podem aumentar ou reduzir a probabilidade do evento?</div><div class="route-item"><strong>4. Traduza para decisão</strong>Que ação prática poderia ser apoiada pelos resultados?</div></div></div></section>
+
+    <section id="buscar-acesso">
+      <div class="section-head">
+        <h2>5. Como encontrar aplicações no seu tema e acessar os materiais</h2>
+        <p>Uma forma simples de aprofundar é buscar estudos que usem regressão logística em áreas próximas ao seu interesse de pesquisa, observando também se o texto está disponível em acesso aberto.</p>
+      </div>
+
+      <div class="panel">
+        <p>
+          Se você pretende fazer um TCC, projeto aplicado ou pesquisa acadêmica, comece combinando três elementos na busca:
+          <strong>técnica</strong> + <strong>tema</strong> + <strong>tipo de problema</strong>. Em geral, a técnica será “regressão logística”, “logistic regression” ou “logit model”.
+        </p>
+
+        <div class="search-grid">
+          <div class="search-box">
+            <strong>1. Comece pelo Google Acadêmico</strong>
+            Use termos simples, em português e em inglês. O Google Acadêmico é bom para mapear rapidamente artigos, TCCs, dissertações e citações.
+          </div>
+
+          <div class="search-box">
+            <strong>2. Depois refine por base</strong>
+            Se houver acesso institucional, use Scopus ou Web of Science para buscar artigos indexados. Para temas de saúde, PubMed costuma ser especialmente útil.
+          </div>
+
+          <div class="search-box">
+            <strong>3. Observe o “sim/não” do estudo</strong>
+            Procure qual é a variável binária: evadiu/não evadiu, pagou/não pagou, aderiu/não aderiu, morreu/sobreviveu, falhou/não falhou.
+          </div>
+        </div>
+
+        <h3>Exemplos de buscas prontas</h3>
+        <ul class="query-list">
+          <li><code>"regressão logística" evasão escolar</code></li>
+          <li><code>"regressão logística" "risco de crédito"</code></li>
+          <li><code>"regressão logística" "políticas públicas"</code></li>
+          <li><code>"logistic regression" dropout higher education</code></li>
+          <li><code>"logistic regression" credit risk default</code></li>
+          <li><code>"logistic regression" public health Brazil</code></li>
+          <li><code>"logistic regression" electricity theft detection</code></li>
+          <li><code>"logit model" bank failure prediction</code></li>
+        </ul>
+
+        <h3>Pequeno roteiro para avaliar se o artigo serve</h3>
+        <p>
+          Antes de usar um texto como referência, verifique: o artigo realmente usa regressão logística? Qual é a variável dependente? O desfecho é binário? Há interpretação de odds ratio, razão de chances, logit, acurácia, sensibilidade, especificidade, AUC ou matriz de confusão? A aplicação conversa com o problema que você quer investigar?
+        </p>
+
+        <h3>Busca por área</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Área de interesse</th>
+                <th>Termos que podem ajudar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Educação</td>
+                <td><code>dropout</code>, <code>evasão</code>, <code>student retention</code>, <code>academic performance</code></td>
+              </tr>
+              <tr>
+                <td>Finanças</td>
+                <td><code>credit risk</code>, <code>default</code>, <code>bank failure</code>, <code>financial distress</code></td>
+              </tr>
+              <tr>
+                <td>Saúde</td>
+                <td><code>risk factors</code>, <code>mortality</code>, <code>diagnosis</code>, <code>public health</code>, <code>epidemiology</code></td>
+              </tr>
+              <tr>
+                <td>Gestão Pública</td>
+                <td><code>policy adoption</code>, <code>public policy</code>, <code>municipalities</code>, <code>program participation</code></td>
+              </tr>
+              <tr>
+                <td>Engenharia</td>
+                <td><code>failure prediction</code>, <code>fault detection</code>, <code>accident severity</code>, <code>risk assessment</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="access-mini">
+          Dica prática: busque primeiro em inglês e depois em português. Em inglês, a quantidade de resultados costuma ser maior; em português, os exemplos podem estar mais próximos da realidade brasileira e de trabalhos acadêmicos como TCCs e dissertações.
+        </p>
+
+        <h3>Sobre o acesso aos links</h3>
+        <p>
+          Nem todo link acadêmico funciona da mesma forma. Alguns abrem o texto completo; outros mostram apenas resumo, exigem login ou dependem de acesso institucional. Para fins didáticos, os exemplos foram mantidos porque ilustram bem a lógica da regressão logística. Quando houver restrição de acesso, ainda é possível usar o título, o resumo, a página da revista, o PubMed ou a referência para compreender a aplicação.
+        </p>
+
+        <div class="access-grid">
+          <div class="access-box">
+            <strong>Acesso aberto direto</strong>
+            SciELO, Redalyc, BMC/Springer, Frontiers, MDPI e EconJournals geralmente permitem acesso aberto ao artigo ou ao PDF diretamente pela página.
+          </div>
+
+          <div class="access-box">
+            <strong>Repositórios institucionais</strong>
+            LUME/UFRGS, Repositório da UFPB, UTFPR, PUC-Rio e Biblioteca Digital da USP disponibilizam trabalhos acadêmicos em repositórios de acesso aberto.
+          </div>
+
+          <div class="access-box warning">
+            <strong>Plataformas acadêmicas</strong>
+            ResearchGate, Academia.edu e Scribd podem exigir login, cadastro ou depender da disponibilidade do arquivo enviado por autores/usuários.
+          </div>
+
+          <div class="access-box restricted">
+            <strong>Acesso parcial ou institucional</strong>
+            Alguns artigos de editoras comerciais, como ScienceDirect/Elsevier, podem mostrar apenas resumo, preview ou metadados. O texto completo pode depender de acesso institucional.
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section id="referencias">
+      <div class="section-head">
+        <h2>6. Referências completas usadas na página</h2>
+        <p>Lista consolidada das referências citadas nos exemplos nacionais e internacionais.</p>
+      </div>
+
+      <div class="panel">
+        <ul class="apa-list">
+          <li>Arrué, A. M., Hökerberg, Y. H. M., Jantsch, L. B., Gama, S. G. N. da, Oliveira, R. V. C. de, Okido, A. C. C., Cabral, I. E., Lima, R. A. G. de, &amp; Neves, E. T. (2022). Prevalence of children with special healthcare needs: An epidemiological survey in Brazil. <em>Journal of Pediatric Nursing, 67</em>, 95–101. https://doi.org/10.1016/j.pedn.2022.08.013</li>
+
+          <li>Franz, S., &amp; Paetsch, J. (2023). Academic and social integration and their relation to dropping out of teacher education: A comparison to other study programs. <em>Frontiers in Education, 8</em>, 1179264. https://doi.org/10.3389/feduc.2023.1179264</li>
+
+          <li>Figueiredo, E. R. L., Miranda, C. S. C., Campos, A. C. V., Gomes, F. C., Rodrigues, C. N. C., &amp; Melo-Neto, J. S. (2024). Influence of sociodemographic and obstetric factors on maternal mortality in Brazil from 2011 to 2021. <em>BMC Women’s Health, 24</em>, 84. https://doi.org/10.1186/s12905-024-02925-3</li>
+
+          <li>Gouvêa, M. A., Gonçalves, E. B., &amp; Mantovani, D. M. N. (2013). Análise de risco de crédito com aplicação de regressão logística e redes neurais. <em>Contabilidade Vista &amp; Revista, 24</em>(4), 96–123.</li>
+
+          <li>Huang, C.-Y. (2021). Risk factors analysis of car door crashes based on logistic regression. <em>Sustainability, 13</em>(18), 10423. https://doi.org/10.3390/su131810423</li>
+
+          <li>Lopes, R., Ribeiro, G., Lisboa, L. S., Silva, J. L. P., &amp; Taconeli, C. A. (2023). Fatores associados à evasão de calouros no ensino superior: Um estudo com dados da Universidade Federal do Recôncavo da Bahia. <em>Revista Brasileira de Educação, 28</em>, e280042.</li>
+
+          <li>Maraden, Y., Wibisono, G., Nugraha, I. G. D., Sudiarto, B., Jufri, F. H., Kazutaka, &amp; Prabuwono, A. S. (2023). Enhancing electricity theft detection through K-nearest neighbors and logistic regression algorithms with Synthetic Minority Oversampling Technique: A case study on State Electricity Company (PLN) customer data. <em>Energies, 16</em>(14), 5405. https://doi.org/10.3390/en16145405</li>
+
+
+          <li>Maier, R. C. (2012). <em>Análise das relações existentes entre qualidade de vida e qualidade de vida no trabalho através de um modelo de regressão logística</em> [Dissertação de mestrado, Universidade Tecnológica Federal do Paraná].</li>
+
+          <li>Oliveira, I. G. S., &amp; Silva Junior, A. (2018). Determinantes econômicos do uso de stock options em companhias brasileiras de capital aberto. <em>Enfoque: Reflexão Contábil, 37</em>(1), 55–70. https://doi.org/10.4025/enfoque.v37i1.32889</li>
+
+          <li>Moreira, R. P. (2008). <em>Modelo de regressão logística com transição suave estruturado por árvore (STLR-Tree)</em> [Dissertação de mestrado, Pontifícia Universidade Católica do Rio de Janeiro].</li>
+
+          <li>Peng, W., Wei, Y., Chen, G., Lu, G., Ye, Q., Ding, R., Hu, P., &amp; Cheng, Z. (2023). Analysis of wildfire danger level using logistic regression model in Sichuan Province, China. <em>Forests, 14</em>(12), 2352. https://doi.org/10.3390/f14122352</li>
+
+          <li>Rodrigues, H. S., Souza, J. A. S., Oliveira, I. G. S., Carneiro, T. C. J., &amp; Macedo, M. A. S. (2015). Adhesion to tax recovery programs - REFIS: An analysis of explanatory factors for taxpayers of the State of Espírito Santo / Adesão a programas de recuperação fiscal - REFIS: Uma análise dos fatores explanatórios para contribuintes do Estado do Espírito Santo. <em>Business and Management Review, 4</em>(8), 620–634.</li>
+
+          <li>Ryuk, D. K., Pelissari, D. M., Alves, K., Oliveira, P. B., Castro, M. C., Cohen, T., Sanchez, M., &amp; Menzies, N. A. (2024). Predictors of unsuccessful tuberculosis treatment outcomes in Brazil: An analysis of 259,484 patient records. <em>BMC Infectious Diseases, 24</em>, 531. https://doi.org/10.1186/s12879-024-09417-7</li>
+
+          <li>Souza, L. D. A. de. (2013). <em>Uso de regressão logística para identificar os fatores de risco associados à ocorrência de anomalias congênitas em recém-nascidos</em> [Monografia de bacharelado, Universidade Federal da Paraíba].</li>
+
+          <li>Zaghdoudi, T. (2013). Bank failure prediction with logistic regression. <em>International Journal of Economics and Financial Issues, 3</em>(2), 537–543.</li>
+
+          <li>Zanetti, I. B. (2024). <em>LGBM e regressão logística na previsão de turnover de funcionários</em> [Trabalho de conclusão de graduação, Universidade Federal do Rio Grande do Sul]. LUME Repositório Digital.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      Material complementar elaborado para uso didático no MOOC de Regressão Logística.
+    </footer>
+  </main>
+</body>
+</html>
